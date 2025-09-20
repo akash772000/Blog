@@ -1,0 +1,41 @@
+<div id="admin-content">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12">
+        <h1 class="admin-heading mb-3">
+          <i class="fas fa-tachometer-alt"></i>
+          Dashboard | <small>Hello <%= fullname %></small> | [<%= role %>]
+        </h1>
+      </div>
+
+      <!-- Articles -->
+      <div class="col-md-3">
+        <div class="admin-block" style="background-color: #CFE2FF;">
+          <i class="fas fa-newspaper"></i>
+          <h4>Articles</h4>
+          <h1><%= articleCount %></h1>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div class="col-md-3">
+        <div class="admin-block">
+          <i class="fas fa-tags"></i>
+          <h4>Categories</h4>
+          <h1><%= categoryCount %></h1>
+        </div>
+      </div>
+
+      <% if(role == 'admin') { %>
+      <!-- Users -->
+      <div class="col-md-3">
+        <div class="admin-block" style="background-color: #D2F4EA;">
+          <i class="fas fa-user-friends"></i>
+          <h4>Users</h4>
+          <h1><%= userCount %></h1>
+        </div>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</div>

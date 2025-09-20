@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>
+    <% if (settings.website_title && settings.website_title.trim() !=='' ) { %>
+      <%= settings.website_title %>
+    <% } else { %>
+      News Portal
+    <% } %>
+  </title>
+
+  <!-- Bootstrap -->
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icon -->
+  <link rel="stylesheet" href="/css/font-awesome.css">
+  <!-- Custom stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+
+  <style>
+    /* Navbar custom styles */
+    #menu-bar {
+      margin-bottom: 20px;
+    }
+
+    .navbar-brand img {
+      height: 45px;
+      width: auto;
+    }
+
+    .nav-link {
+      color: #f8f9fa !important;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: #ffc107 !important; /* gold highlight on hover */
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar (Logo + Menu in one row) -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark" id="menu-bar">
+    <div class="container">
+      <!-- Logo -->
+      <% if (settings.website_logo && settings.website_logo.trim() !=='' ) { %>
+        <a class="navbar-brand" href="/">
+          <img src="/uploads/<%= settings.website_logo %>" alt="Logo">
+        </a>
+      <% } else { %>
+        <a class="navbar-brand" href="/dashboard">
+          <img src="/images/news.jpg" alt="Logo">
+        </a>
+      <% } %>
+
+      <!-- Toggle button for mobile -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Nav links -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Home</a>
+          </li>
+          <% categories.forEach(category=> { %>
+            <li class="nav-item">
+              <a class="nav-link" href="/category/<%= category.slug %>"><%= category.name %></a>
+            </li>
+          <% }) %>
+
+          <!-- Login Button -->
+          <li class="nav-item ms-3">
+            <a href="/author/login" class="btn btn-warning btn-sm">
+              <i class="fa fa-sign-in"></i> Login
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <!-- /Navbar -->
+
+  <!-- Main Content -->
+  <div id="main-content">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-8">
+          <%- body %>
+        </div>
+        <!-- sidebar -->
+        <%- include('partials/sidebar') %>
+        <!-- /sidebar -->
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div id="footer" class="bg-dark text-light py-3 mt-5">
+    <div class="container text-center">
+      <% if (settings.footer_description && settings.footer_description.trim() !=='' ) { %>
+        <span>© Copyright 2025 News | Powered by 
+          <a href="/" class="text-warning"><%= settings.footer_description %></a>
+        </span>
+      <% } else { %>
+        <span>© Copyright 2025 News | Powered by 
+          <a href="/" class="text-warning">Akash Chowdhury</a>
+        </span>
+      <% } %>
+    </div>
+  </div>
+  <!-- /FOOTER -->
+
+  <!-- Bootstrap JS -->
+  <script src="/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
