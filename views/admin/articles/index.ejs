@@ -32,6 +32,19 @@ var table = new Tabulator("#articlesTable", {
         { title: "Title", field: "title", headerFilter:"input" },
         { title: "Category", field: "category.name", headerFilter:"input" },
         {title:"Author", field:"author.fullname", headerFilter:"input"},
+        { 
+          title: "Approved", 
+          field: "approved",
+          headerFilter: true,
+          formatter: function(cell) {
+              const isApproved = cell.getValue();
+              const badgeClass = isApproved ? 'badge-success' : 'badge-warning';
+              const badgeText = isApproved ? 'Yes' : 'No';
+              return `<span class="badge ${badgeClass}">${badgeText}</span>`;
+          },
+          hozAlign: "center",
+          width: 120
+        },
         { title: "Date", field: "createdAt", headerFilter:"input", 
         formatter:function(cell, formatterParams, onRendered){
           var date = new Date(cell.getValue());
@@ -46,23 +59,30 @@ var table = new Tabulator("#articlesTable", {
 });
 
 // Delete User
+
+
 async function deleteArticle(id){
  try {
     if (confirm("Are you sure you want to delete this Article?")) {
       const response = await fetch(`/admin/delete-article/${id}`, {
-        method: 'delete'
+        method: 'DELETE',
+        headers: {
+          'Accept': 'application/json'   // Make sure to tell server we want JSON response
+        }
       });
-      if(response.ok){
-        window.location.reload();
-      }
 
-      if(response.status == 400){
-        const data = await response.json();
-        alert(data.message);
+      const data = await response.json();
+
+      if(response.ok){
+        alert(data.message);   // Show success message in alert popup
+        window.location.reload();
+      } else {
+        alert(data.message || 'Error deleting article');  // Show error message from server
       }
     }
   } catch (error) {
     console.log(error);
+    alert('Something went wrong');
   }
 }
 </script>

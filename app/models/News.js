@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const mongoosePaginate = require('mongoose-paginate-v2')
+const mongoosePaginate = require('mongoose-paginate-v2');
 
 const newsSchema = new mongoose.Schema({
     title: {
@@ -24,12 +24,17 @@ const newsSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    approved: {
+        type: Boolean,
+        default: false // ✅ New field for approval
+    },
     createdAt: {
         type: Date,
         default: Date.now
     }
 });
 
-newsSchema.plugin(mongoosePaginate)
+// Add pagination plugin
+newsSchema.plugin(mongoosePaginate);
 
 module.exports = mongoose.model('News', newsSchema);

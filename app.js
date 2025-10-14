@@ -46,8 +46,10 @@ app.use('/admin',(req,res,next)=>{
     next();
 })
 app.use('/admin',adminRouter);
+
 const frontendRouter = require('./app/router/frontend');
 app.use('/',frontendRouter);
+
 
 
 const PORT = process.env.PORT || 3001;

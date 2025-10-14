@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Admin Panel - Article Approval</title>
+
+  <!-- SB Admin 2 CSS -->
+  <link href="/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+  <link href="/css/sb-admin-2.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- Summernote CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">
+
+  <!-- Tabulator CSS -->
+  <link href="https://unpkg.com/tabulator-tables@6.0.0/dist/css/tabulator.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+  <div id="wrapper">
+    <!-- Sidebar -->
+   
+      <!-- Nav Items -->
+      
+
+    <!-- End Sidebar -->
+
+    <!-- Content Wrapper -->
+    
+        
+        <!-- End Topbar -->
+
+        <!-- Page Content -->
+        <div class="container-fluid mt-4">
+          <h1 class="h3 mb-4 text-gray-800"><i class="fa fa-file-text"></i> Article Approval</h1>
+
+          <div id="articlesTable"></div>
+        </div>
+        <!-- End Page Content -->
+      </div>
+
+      <!-- Footer -->
+      <footer class="sticky-footer bg-white">
+        <div class="container my-auto">
+          <div class="copyright text-center my-auto">
+            <span>© Copyright 2025 News | Powered by <a href="#">Akash Chowdhury</a></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <!-- End Content Wrapper -->
+  </div>
+  <!-- End Page Wrapper -->
+
+  <a class="scroll-to-top rounded" href="#page-top"><i class="fas fa-angle-up"></i></a>
+
+  <!-- JS -->
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/vendor/jquery-easing/jquery.easing.min.js"></script>
+  <script src="/js/sb-admin-2.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
+  <script src="https://unpkg.com/tabulator-tables@6.0.0/dist/js/tabulator.min.js"></script>
+
+ <script>
+  const tableData = <%- JSON.stringify(articles) %>;
+
+  var table = new Tabulator("#articlesTable", {
+    data: tableData,
+    layout: "fitColumns",
+    pagination: true,
+    paginationSize: 10,
+    columns: [
+      { title: "S.No.", formatter: "rownum", width: 70, hozAlign: "center" },
+      { title: "Title", field: "title", headerFilter: "input" },
+      { title: "Category", field: "category.name", headerFilter: "input" },
+      { title: "Author", field: "author.fullname", headerFilter: "input" },
+      { 
+          title: "Approved", 
+          field: "approved",
+          headerFilter: true,
+          formatter: function(cell) {
+              const isApproved = cell.getValue();
+              const badgeClass = isApproved ? 'badge-success' : 'badge-warning';
+              const badgeText = isApproved ? 'Yes' : 'No';
+              return `<span class="badge ${badgeClass}">${badgeText}</span>`;
+          },
+          hozAlign: "center",
+          width: 120
+        },
+      { title: "Created At", field: "createdAt", formatter: function(cell){
+          const date = new Date(cell.getValue());
+          return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\s/g, '-');
+        }
+      },
+      {
+        title: "Actions",
+        formatter: function(cell){
+          const id = cell.getData()._id;
+          
+          
+          return `
+            <button class="btn btn-success btn-sm mb-1" onclick="approveArticle('${id}')">Approve</button>
+            <button class="btn btn-danger btn-sm mb-1" onclick="rejectArticle('${id}')">Reject</button>
+          `;
+        }
+      }
+    ]
+  });
+
+  async function approveArticle(id) {
+  try {
+    const res = await fetch(`/admin/article-approve/${id}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      alert('Article approved!');
+      location.reload();
+    } else {
+      alert('Approve failed: ' + (data.message || 'Unknown error'));
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Approve failed: Server error');
+  }
+}
+
+async function rejectArticle(id) {
+  try {
+    const res = await fetch(`/admin/article-reject/${id}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      alert('Article rejected!');
+      location.reload();
+    } else {
+      alert('Reject failed: ' + (data.message || 'Unknown error'));
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Reject failed: Server error');
+  }
+
+}
+</script>
+
+</body>
+</html>

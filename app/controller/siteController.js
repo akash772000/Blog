@@ -6,94 +6,115 @@ const commentModel = require('../models/Comment');
 const settingModel = require('../models/setting');
 const paginate = require('../helper/paginate');
 const createError = require('../helper/error-message');
+const { validationResult } = require('express-validator');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const Article = require('../models/News');
+const Category = require('../models/Category');
 
 class siteController {
 
+    // Homepage: show only approved news
     async index(req, res) {
+        const paginatedNews = await paginate(
+            newsModel,
+            { approved: true }, // ✅ only approved articles
+            req.query,
+            {
+                populate: [
+                    { path: 'category', select: 'name slug' },
+                    { path: 'author', select: 'fullname' }
+                ],
+                sort: '-createdAt'
+            }
+        );
 
-        const paginatedNews = await paginate(newsModel, {},
-            req.query, {
-            populate: [
-                { path: 'category', select: 'name slug' },
-                { path: 'author', select: 'fullname' }
-            ],
-            sort: '-createdAt'
-        })
-
-        // res.json({ paginatedNews })
-        res.render('index', { paginatedNews, query: req.query })
-
-
+        res.render('index', { paginatedNews, query: req.query });
     }
-    async articleByCategories(req, res,next) {
+
+    // Articles by category: only approved
+    async articleByCategories(req, res, next) {
         const category = await categoryModel.findOne({ slug: req.params.name });
         if (!category) return next(createError('Category not found', 404));
-        //  const news= await newsModel.find().populate('category',{name:1,slug:1}).populate('author','fullname').sort({createdAt:-1});
-        const paginatedNews = await paginate(newsModel, { category: category._id },
-            req.query, {
-            populate: [
-                { path: 'category', select: 'name slug' },
-                { path: 'author', select: 'fullname' }
-            ],
-            sort: '-createdAt'
-        })
 
-        res.render('category', { paginatedNews, category, query: req.query })
+        const paginatedNews = await paginate(
+            newsModel,
+            { category: category._id, approved: true }, // ✅ only approved
+            req.query,
+            {
+                populate: [
+                    { path: 'category', select: 'name slug' },
+                    { path: 'author', select: 'fullname' }
+                ],
+                sort: '-createdAt'
+            }
+        );
+
+        res.render('category', { paginatedNews, category, query: req.query });
     }
-    async singleArticle(req, res,next) {
-        const singleNews = await newsModel.findById(req.params.id).populate('category', { name: 1, slug: 1 }).populate('author', 'fullname').sort({ createdAt: -1 });
-        // res.json(news)
-        // res.render('index',{news});
-        if (!singleNews) return next(createError('Article not found', 404));
 
-        // get all comments related to this article
+    // Single article: only if approved
+    async singleArticle(req, res, next) {
+        const singleNews = await newsModel.findOne({ _id: req.params.id, approved: true })
+            .populate('category', { name: 1, slug: 1 })
+            .populate('author', 'fullname');
+        if (!singleNews) return next(createError('Article not found or not approved', 404));
+
         const comments = await commentModel.find({ article: req.params.id, status: 'approved' })
-            .sort('-createdAt')
+            .sort('-createdAt');
 
-        res.render('single', { singleNews,comments, query: req.query });
-        // res.json({ singleNews, comments });
+        res.render('single', { singleNews, comments, query: req.query });
     }
-    async serach(req, res) {
+
+    // Search: only approved articles
+    async search(req, res) {
         const searchQuery = req.query.search;
-        //   const news= await newsModel.find({$or:[{title:{$regex:seachQuery,$options:"i"}},{content:{$regex:seachQuery,$options:"i"}}]}).populate('category',{name:1,slug:1}).populate('author','fullname').sort({createdAt:-1});
-        const paginatedNews = await paginate(newsModel, {
-            $or: [
-                { title: { $regex: searchQuery, $options: 'i' } },
-                { content: { $regex: searchQuery, $options: 'i' } }
-            ]
-        },
-            req.query, {
-            populate: [
-                { path: 'category', select: 'name slug' },
-                { path: 'author', select: 'fullname' }
-            ],
-            sort: '-createdAt'
-        })
 
+        const paginatedNews = await paginate(
+            newsModel,
+            {
+                approved: true, // ✅ only approved
+                $or: [
+                    { title: { $regex: searchQuery, $options: 'i' } },
+                    { content: { $regex: searchQuery, $options: 'i' } }
+                ]
+            },
+            req.query,
+            {
+                populate: [
+                    { path: 'category', select: 'name slug' },
+                    { path: 'author', select: 'fullname' }
+                ],
+                sort: '-createdAt'
+            }
+        );
 
-        res.render('search', { paginatedNews, searchQuery, query: req.query })
+        res.render('search', { paginatedNews, searchQuery, query: req.query });
     }
-    async author(req, res,next) {
+
+    // Author page: only approved articles
+    async author(req, res, next) {
         const author = await userModel.findById(req.params.id);
         if (!author) return next(createError('Author not found', 404));
-        // const news= await newsModel.find({author:req.params.id}).populate('category',{name:1,slug:1}).populate('author','fullname').sort({createdAt:-1});
-        // res.json(news)
-        // res.render('index',{news});
-        const paginatedNews = await paginate(newsModel, { author: req.params.id },
-            req.query, {
-            populate: [
-                { path: 'category', select: 'name slug' },
-                { path: 'author', select: 'fullname' }
-            ],
-            sort: '-createdAt'
-        })
 
+        const paginatedNews = await paginate(
+            newsModel,
+            { author: req.params.id, approved: true }, // ✅ only approved
+            req.query,
+            {
+                populate: [
+                    { path: 'category', select: 'name slug' },
+                    { path: 'author', select: 'fullname' }
+                ],
+                sort: '-createdAt'
+            }
+        );
 
-        res.render('author', { paginatedNews, author, query: req.query })
-
-        // res.render('author', { news, author, news });
+        res.render('author', { paginatedNews, author, query: req.query });
     }
-    async addcomment(req, res) {
+
+    // Add comment (status logic depends on your comment model)
+    async addComment(req, res, next) {
         try {
             const { name, email, content } = req.body;
             const comment = new commentModel({ name, email, content, article: req.params.id });
@@ -104,5 +125,12 @@ class siteController {
         }
     }
 
+
+ 
+
+
+    
+
 }
+
 module.exports = new siteController();

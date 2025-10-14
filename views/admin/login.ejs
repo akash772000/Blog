@@ -4,72 +4,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin | Login</title>
+  <title>Author Login | Blog</title>
 
-  <!-- SB Admin CSS -->
-  <link href="/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-  <link href="/css/sb-admin-2.min.css" rel="stylesheet">
+  <!-- Bootstrap CSS -->
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/font-awesome.css" rel="stylesheet">
+  
+  <style>
+    body {
+      background: #f5f5f5;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .login-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      background: #ffffff;
+      padding: 2rem;
+      margin-top: 5rem;
+    }
+
+    .login-card h1 {
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    .form-control {
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+
+    .btn-blog {
+      background-color: #ff9800;
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.3s;
+    }
+
+    .btn-blog:hover {
+      background-color: #e68900;
+      color: #fff;
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+  </style>
 </head>
 
-<body class="bg-gradient-primary">
+<body>
 
   <div class="container">
-
-    <!-- Outer Row -->
     <div class="row justify-content-center">
+      <div class="col-md-5">
 
-      <div class="col-xl-6 col-lg-8 col-md-9">
+        <div class="login-card">
+          <div class="text-center">
+            <h1> Login</h1>
+          </div>
 
-        <div class="card o-hidden border-0 shadow-lg my-5">
-          <div class="card-body p-0">
-            <!-- Nested Row -->
-            <div class="row">
-              <div class="col-lg-12">
-                <div class="p-5">
-                  <div class="text-center">
-                    <h1 class="h4 text-gray-900 mb-4">Admin Login</h1>
-                  </div>
-                  
-                  <!-- Login Form -->
-                  <form class="user" action="/admin/index" method="POST">
-                    <div class="form-group">
-                      <input type="text" class="form-control form-control-user"
-                        name="username" placeholder="Enter Username..." required>
-                    </div>
-                    <div class="form-group">
-                      <input type="password" class="form-control form-control-user"
-                        name="password" placeholder="Password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-user btn-block">
-                      Login
-                    </button>
-                  </form>
-
-                  <!-- Error Message -->
-                  <%- include('./partials/error', { errors: errors }) %>
-
-                  <hr>
-                  <div class="text-center">
-                    <a class="small" href="#">Forgot Password?</a>
-                  </div>
-
-                </div>
-              </div>
+          <!-- Login Form -->
+          <form action="/admin/index" method="POST">
+            <div class="mb-3">
+              <input type="text" class="form-control" name="username" placeholder="Enter Username..." required>
             </div>
+            <div class="mb-3">
+              <input type="password" class="form-control" name="password" placeholder="Password" required>
+            </div>
+            <button type="submit" class="btn btn-blog w-100">Login</button>
+          </form>
+
+          <!-- Error Message -->
+          <%- include('./partials/error', { errors: errors }) %>
+
+          <div class="login-footer">
+            <p>© 2025 My Blog. All rights reserved.</p>
           </div>
         </div>
 
       </div>
-
     </div>
-
   </div>
 
-  <!-- SB Admin JS -->
-  <script src="/vendor/jquery/jquery.min.js"></script>
-  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="/vendor/jquery-easing/jquery.easing.min.js"></script>
-  <script src="/js/sb-admin-2.min.js"></script>
+  <!-- Bootstrap JS -->
+  <script src="/js/bootstrap.bundle.min.js"></script>
 
 </body>
 

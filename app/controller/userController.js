@@ -1,6 +1,6 @@
 const userModel = require('../models/User');
 const Article = require('../models/News');
-const newsModel= require('../models/News');
+const newsModel = require('../models/News');
 const Category = require('../models/Category');
 const { validationResult } = require('express-validator');
 const bcrypt = require('bcryptjs');
@@ -37,6 +37,7 @@ class userController {
             if (!user) {
                 return next(createError('Invalid Credentials', 401));
             }
+
             const isMatch = await bcrypt.compare(password, user.password);
             if (!isMatch) {
                 return next(createError('Invalid Credentials', 401));
@@ -59,7 +60,7 @@ class userController {
 
     }
     async logout(req, res) {
-        res.clearCookie('token');
+        res.clearCookie('jwt');
         res.redirect('/admin/');
     }
 
@@ -103,32 +104,32 @@ class userController {
     }
     async saveSettings(req, res, next) {
         const { website_title, footer_description } = req.body;
-  const website_logo = req.file?.filename;
+        const website_logo = req.file?.filename;
 
-  try {
-    let setting = await Setting .findOne();
-    if(!setting){
-      setting = new Setting();
-    }
-    setting.website_title = website_title;
-    setting.footer_description = footer_description;
+        try {
+            let setting = await Setting.findOne();
+            if (!setting) {
+                setting = new Setting();
+            }
+            setting.website_title = website_title;
+            setting.footer_description = footer_description;
 
-    if(website_logo){
-      if(setting.website_logo){
-         const logoPath = path.join(__dirname, '../../uploads', setting.website_logo);
-        
-        if (fs.existsSync(logoPath)) {
-          fs.unlinkSync(logoPath);
+            if (website_logo) {
+                if (setting.website_logo) {
+                    const logoPath = path.join(__dirname, '../../uploads', setting.website_logo);
+
+                    if (fs.existsSync(logoPath)) {
+                        fs.unlinkSync(logoPath);
+                    }
+                }
+                setting.website_logo = website_logo;
+            }
+
+            await setting.save();
+            res.redirect('/admin/settings');
+        } catch (error) {
+            next(error)
         }
-      }
-      setting.website_logo = website_logo;
-    }
-
-    await setting.save();
-    res.redirect('/admin/settings');
-  } catch (error) {
-    next(error)
-  }
 
     }
 
@@ -191,26 +192,30 @@ class userController {
             res.redirect('/admin/users');
         }
     }
-    async deleteUser(req, res,next) {
-       const id = req.params.id
-  try {
-    const user = await userModel.findById(id)
-    if(!user){
-      return next(createError('User not found', 404));
+    async deleteUser(req, res, next) {
+        const id = req.params.id
+        try {
+            const user = await userModel.findById(id)
+            if (!user) {
+                return next(createError('User not found', 404));
+            }
+
+            const article = await newsModel.findOne({ author: id });
+            if (article) {
+                return res.status(400).json({ success: false, message: 'User is associated with an article' });
+            }
+
+            await user.deleteOne()
+            res.json({ success: true })
+        } catch (error) {
+            next(error)
+        }
+
     }
 
-     const article = await newsModel.findOne({ author: id });
-    if (article) {
-      return res.status(400).json({ success: false, message: 'User is associated with an article' });
-    }
 
-    await user.deleteOne()
-    res.json({success:true})
-  } catch (error) {
-    next(error)
-  }
 
-    }
+
 
 }
 module.exports = new userController();

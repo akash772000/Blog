@@ -54,6 +54,7 @@ router.post(
 );
 router.delete('/delete-user/:id', isLoggedIn, isAdmin, userController.deleteUser);
 
+
 // =======================
 // Category CRUD
 // =======================
@@ -99,6 +100,16 @@ router.post(
   articleController.updateArticle
 );
 router.delete('/delete-article/:id', isLoggedIn, articleController.deleteArticle);
+
+
+router.get('/article-approval',isLoggedIn,articleController.articleApprovalPage);
+
+
+
+router.post('/article-approve/:id', isLoggedIn, isAdmin, articleController.approveArticle);
+router.post('/article-reject/:id', isLoggedIn, isAdmin, articleController.rejectArticle);
+
+
 
 // =======================
 // Comments

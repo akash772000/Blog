@@ -9,9 +9,10 @@ router.get('/',siteController.index )
 router.get('/category/:name',siteController.articleByCategories )
 router.get('/single_article/:id', siteController.singleArticle)
 
-router.get('/search',siteController.serach )
+router.get('/search',siteController.search)
 router.get('/author/:id',siteController.author)
-router.post('/single_article/:id',siteController.addcomment)
+router.post('/single_article/:id',siteController.addComment)
+
 
 
 router.use((req, res, next) => { 

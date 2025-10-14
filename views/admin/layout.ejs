@@ -13,7 +13,7 @@
   <!-- Your custom styles (optional) -->
   <link rel="stylesheet" href="/css/style.css">
 
-  <!-- Summernote CSS (always available globally) -->
+  <!-- Summernote CSS -->
   <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">
 
   <%- typeof tabulatorCSS == 'undefined' ? '' : tabulatorCSS %>
@@ -55,19 +55,34 @@
       </li>
 
       <% if(role === 'admin') { %>
-      <li class="nav-item">
-        <a class="nav-link" href="/admin/category">
-          <i class="fas fa-fw fa-list"></i>
-          <span>Category</span>
-        </a>
-      </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/category">
+            <i class="fas fa-fw fa-list"></i>
+            <span>Category</span>
+          </a>
+        </li>
 
-      <li class="nav-item">
-        <a class="nav-link" href="/admin/users">
-          <i class="fas fa-fw fa-users"></i>
-          <span>Users</span>
-        </a>
-      </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/users">
+            <i class="fas fa-fw fa-users"></i>
+            <span>Users</span>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/settings">
+            <i class="fas fa-fw fa-cogs"></i>
+            <span>Settings</span>
+          </a>
+        </li>
+
+        <!-- Approve Articles -->
+        <li class="nav-item">
+          <a class="nav-link" href="/admin/article-approval">
+            <i class="fas fa-fw fa-check-circle"></i>
+            <span>Approve Articles</span>
+          </a>
+        </li>
       <% } %>
 
       <li class="nav-item">
@@ -76,15 +91,6 @@
           <span>Comments</span>
         </a>
       </li>
-
-      <% if(role === 'admin') { %>
-      <li class="nav-item">
-        <a class="nav-link" href="/admin/settings">
-          <i class="fas fa-fw fa-cogs"></i>
-          <span>Settings</span>
-        </a>
-      </li>
-      <% } %>
 
       <!-- Divider -->
       <hr class="sidebar-divider d-none d-md-block">
